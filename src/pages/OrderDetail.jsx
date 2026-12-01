@@ -1,9 +1,12 @@
-import React, { useMemo, useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import React, { useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Card, Row, Col, Typography, Button, Divider, Breadcrumb, Steps, Space, Modal, message, Image
+  Card, Row, Col, Typography, Button, Divider, Breadcrumb, Steps, Space, Modal, message, Image, Result
 } from 'antd';
+import { onSnapshot, doc } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+
 import {
   ArrowLeftOutlined, TruckOutlined, ShoppingCartOutlined,
   CustomerServiceOutlined, StopOutlined, CopyOutlined,
@@ -45,6 +48,28 @@ function OrderDetail({ onCancelOrder, onReorder, onContact }) {
 
   const orderData = location.state?.orderData;
 
+  const statusConfig = {
+  pending: { current: 0 },
+  confirmed: { current: 1 },
+  shipping: { current: 2 },
+  delivered: { current: 3 },
+  cancelled: { current: 0, status: 'error' },
+};
+
+  const [order, setOrder] = useState(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, 'orders', id), (docSnap) => {
+      if (docSnap.exists()) {
+        setOrder({ id: docSnap.id, ...docSnap.data() });
+      }
+    });
+    return () => unsub();
+  }, [id]);
+
+  const currentStatus = statusConfig[order?.status] || statusConfig.pending;
+
   if (!orderData) {
     return (
       <AppLayout>
@@ -60,11 +85,9 @@ function OrderDetail({ onCancelOrder, onReorder, onContact }) {
     );
   }
 
-  const [isCancelling, setIsCancelling] = useState(false);
-
-
-  const isDelivered = status === 'delivered';
-  const canCancel = status === 'pending';
+  const orderId = orderData.orderId || order?.id || id;
+  const isDelivered = order?.status === 'delivered';
+  const canCancel = order?.status === 'pending';
 
 
   const handleCancelOrder = () => {
@@ -165,7 +188,7 @@ function OrderDetail({ onCancelOrder, onReorder, onContact }) {
               </div>
 
               <Steps
-                current={0}
+                current={currentStatus.current}
                 responsive
                 labelPlacement="vertical"
                 items={[
