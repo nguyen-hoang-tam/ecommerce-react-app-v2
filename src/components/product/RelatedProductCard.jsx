@@ -92,7 +92,7 @@ function RelatedProductCard({ product }) {
             fontSize: 14
           }}
         >
-          {stock} cổ phần
+          {stock} Tồn kho
         </span>
 
         <span

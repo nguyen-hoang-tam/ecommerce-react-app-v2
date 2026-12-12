@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -18,7 +18,6 @@ import VoucherModal from '../components/modal/VoucherModal';
 import AddBankModal from '../components/modal/AddBankModal';
 import EWalletPaymentModal from '../components/modal/EWalletPaymentModal';
 import CardPaymentModal from '../components/modal/CardPaymentModal';
-import { fetchProductById } from '@/features/product/productSlice';
 import { getVouchersAPI } from '@/features/voucher';
 import { createOrderAPI } from '@/features/order/orderAPI';
 import { setAddressList } from '@/features/address/addressSlice';
@@ -50,6 +49,7 @@ function Payment() {
   const [shipping, setShipping] = useState('standard');
   const [payment, setPayment] = useState('cod');
   const [quantity, setQuantity] = useState(1);
+  const [discount, setDiscount] = useState(0);
 
   const [isModalbankOpen, setIsModalbankOpen] = useState(false);
   const [isCardPaymentModal, setIsCardPaymentModal] = useState(false);
@@ -59,7 +59,6 @@ function Payment() {
   const [vouchers, setVouchers] = useState([]);
   const [isVoucherLoading, setIsVoucherLoading] = useState(false);
 
-  const [discount, setDiscount] = useState(0);
   const [appliedVoucher, setAppliedVoucher] = useState(null);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
@@ -80,53 +79,46 @@ function Payment() {
     }
   }, [profile, addressList.length, dispatch]);
 
-  useEffect(() => {
-    if (id) dispatch(fetchProductById(id));
-
-    const fetchVouchers = async () => {
-      setIsVoucherLoading(true);
-      try {
-        const data = await getVouchersAPI();
-        setVouchers(data);
-      } catch (err) {
-        console.error('Lỗi fetch vouchers:', err);
-      } finally {
-        setIsVoucherLoading(false);
-      }
-    };
-
-    fetchVouchers();
-  }, [dispatch, id]);
+useEffect(() => {
+  const fetchVouchers = async () => {
+    setIsVoucherLoading(true);
+    try {
+      const data = await getVouchersAPI(profile?.uid);
+      setVouchers(data);
+    } catch (err) {
+      console.error('Lỗi fetch vouchers:', err);
+    } finally {
+      setIsVoucherLoading(false);
+    }
+  };
+  fetchVouchers();
+}, [profile?.uid]);
 
   const selectedMethod = shippingMethods.find((m) => m.id === shipping);
   const shippingFee = selectedMethod?.price || 0;
   const selectedPayment = paymentMethods.find((m) => m.id === payment);
   const subtotal = (product?.price || 0) * quantity;
-  const finalTotal = subtotal + shippingFee - discount;
-
+  const finalTotal = Math.max(0, subtotal + shippingFee - discount);
+  
   const handleApplyVoucher = (voucher) => {
-    if (subtotal < voucher.minOrder) {
-      message.error(`Đơn tối thiểu ${voucher.minOrder.toLocaleString('vi-VN')}đ!`);
-      return;
-    }
+  if (subtotal < voucher.minOrder) {
+    message.error(`Đơn tối thiểu ${voucher.minOrder.toLocaleString('vi-VN')}đ!`);
+    return;
+  }
+  if ((voucher.usageCount || 0) >= voucher.usageLimit) {
+    message.error('Mã đã hết lượt sử dụng!');
+    return;
+  }
+  if (profile?.uid && (voucher.usedBy || []).includes(profile.uid)) {
+    message.error('Bạn đã sử dụng mã này rồi!');
+    return;
+  }
 
-    if (voucher.usageCount >= voucher.usageLimit) {
-      message.error('Mã đã hết lượt sử dụng!');
-      return;
-    }
+  setAppliedVoucher(voucher);
+  setIsVoucherOpen(false);
+  message.success(`Áp dụng ${voucher.code} thành công!`);
+};
 
-    let discountAmount = 0;
-    if (voucher.type === 'fixed') {
-      discountAmount = voucher.value;
-    } else {
-      discountAmount = Math.min((subtotal * voucher.value) / 100, voucher.maxDiscount);
-    }
-
-    setDiscount(discountAmount);
-    setAppliedVoucher(voucher);
-    setIsVoucherOpen(false);
-    message.success(`Áp dụng ${voucher.code} thành công!`);
-  };
 
   const executeOrder = async (paymentDetails = null) => {
     try {
@@ -140,6 +132,7 @@ function Payment() {
       }
 
       const orderData = {
+        userId: profile?.uid || null,
         items: [{
           productId: product.id,
           name: product.name,
@@ -262,7 +255,7 @@ function Payment() {
           <Col xs={24} lg={8}>
             <Card style={{ borderRadius: 12, position: 'sticky', top: 24 }} styles={{ body: { padding: 24 } }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <Title level={5} style={{ margin: 0 }}>Đơn hàng của bạn</Title>
+                <Title level={5} style={{ margin: 0 }}>Thông tin đơn hàng</Title>
                 <Text type="secondary">{quantity} sản phẩm</Text>
               </div>
 

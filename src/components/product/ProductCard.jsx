@@ -172,7 +172,7 @@ return (
             fontSize: 14
           }}
         >
-          {stock} cổ phần
+          {stock} Tồn kho
         </span>
 
         <span
@@ -198,10 +198,8 @@ return (
             ClickshoppingCard();
           }}
           icon={<ShoppingCartOutlined />}
-          size="large"
+          size="middle"
           style={{
-            width: 48,
-            height: 48,
             flexShrink: 0,
             background: '#fff',
             borderColor: '#111',
@@ -216,10 +214,9 @@ return (
             handleClickCard();
           }}
           type="primary"
-          size="large"
+          size="middle"
           style={{
             flex: 1,
-            height: 48,
             background: '#101010',
             color: '#fff',
             fontWeight: 500,

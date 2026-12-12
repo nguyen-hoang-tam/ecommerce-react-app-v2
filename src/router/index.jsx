@@ -8,6 +8,7 @@ import OrderSuccess from '@/pages/OrderSuccess';
 import AddToCartSuccess from '@/pages/AddToCartSuccess';
 import ShoppingCart from '@/pages/ShoppingCart';
 import OrderDetail from '@/pages/OrderDetail';
+import OrderList from '@/pages/OrderList';
 
 export const router = createBrowserRouter([
   {
@@ -49,6 +50,10 @@ export const router = createBrowserRouter([
   {
     path: '/orderdetail/:id',
     element: <OrderDetail />,
+  },
+  {
+    path: '/orderlist',
+    element: <OrderList />,
   },
   {
     path: '*',

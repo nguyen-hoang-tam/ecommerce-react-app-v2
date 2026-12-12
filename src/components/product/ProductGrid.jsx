@@ -1,24 +1,29 @@
-import { Row, Col, Empty, Skeleton } from 'antd';
+import { Empty, Skeleton } from 'antd';
 
 function Grid({
   items = [],
   isLoading = false,
   renderItem,
-  columns = { xs: 24, sm: 12, md: 8, lg: 4 },
   emptyText = 'Chưa có dữ liệu',
-  skeletonCount = 6,
+  skeletonCount = 5,
   skeletonHeight = 220,
 }) {
+  const gridStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+    gap: 24,
+  };
+
   if (isLoading) {
     return (
-      <Row gutter={[16, 24]}>
+      <div style={gridStyle}>
         {Array.from({ length: skeletonCount }).map((_, i) => (
-          <Col {...columns} key={i}>
+          <div key={i}>
             <Skeleton.Image active style={{ width: '100%', height: skeletonHeight }} />
             <Skeleton active paragraph={{ rows: 2 }} />
-          </Col>
+          </div>
         ))}
-      </Row>
+      </div>
     );
   }
 
@@ -27,13 +32,13 @@ function Grid({
   }
 
   return (
-    <Row gutter={[24, 24]}>
+    <div style={gridStyle}>
       {items.map((item) => (
-        <Col {...columns} key={item.id}>
+        <div key={item.id}>
           {renderItem(item)}
-        </Col>
+        </div>
       ))}
-    </Row>
+    </div>
   );
 }
 

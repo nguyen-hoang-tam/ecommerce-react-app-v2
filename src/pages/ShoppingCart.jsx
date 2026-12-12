@@ -143,6 +143,7 @@ function ShoppingCart() {
       const currentAddress = addressList.find((a) => a.id === selectedAddress) || defaultAddress;
 
       const orderData = {
+        userId: profile?.uid || null,
         items: cartItems,
         shippingAddress: currentAddress,
         paymentMethod: selectedPayment?.title,

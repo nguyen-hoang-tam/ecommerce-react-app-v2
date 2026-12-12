@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Layout, Menu, Button, Space, message, Input } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { UserOutlined, LogoutOutlined, ShoppingCartOutlined, HomeOutlined, DeleteOutlined } from '@ant-design/icons';
+import { UserOutlined, LogoutOutlined, ShoppingCartOutlined, HomeOutlined, DeleteOutlined, FileTextOutlined } from '@ant-design/icons';
 import { doc, deleteDoc } from 'firebase/firestore'; 
 import { deleteUser } from 'firebase/auth'; 
 import ConfirmModal from '../modal/ConfirmModal'
@@ -73,13 +73,14 @@ function AppLayout({ children }) {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ display: 'flex', alignItems: 'center', padding: '0 24px', background: '#001529' }}>
+      <Header style={{ display: 'flex', alignItems: 'center', padding: '0 24px', background: '#001529', position: 'sticky', top: 0, zIndex: 1000, width: '100%' }}>
         
         <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
           <Link to="/home" style={{ color: '#fff', fontSize: 20, fontWeight: 'bold', marginRight: 40, textDecoration: 'none' }}>MyApp</Link>
           <Menu theme="dark" mode="horizontal" style={{ flex: 1, borderBottom: 'none', minWidth: 0 }} selectedKeys={[]}>
             <Menu.Item key="home" icon={<HomeOutlined />}><Link to="/home">Home</Link></Menu.Item>
             <Menu.Item key="cart" icon={<ShoppingCartOutlined />}><Link to="/shoppingcart">Shopping Cart</Link></Menu.Item>
+            <Menu.Item key="orders" icon={<FileTextOutlined />}><Link to="/orderlist">My Orders</Link></Menu.Item>
           </Menu>
         </div>
 

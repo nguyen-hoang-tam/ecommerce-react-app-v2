@@ -31,7 +31,6 @@ function VoucherModal({ open, onClose, onApply, vouchers = [] }) {
 
     onApply(found);
     setCode('');
-    setSelectedVoucher(null);
     onClose();
     console.log('Apply voucher', found);
   };
