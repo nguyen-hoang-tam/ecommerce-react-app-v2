@@ -18,7 +18,7 @@ const EWalletPaymentModal = ({
 
   const imgZaloPay = "https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-ZaloPay-Square.png";
   const imgMoMo = "https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-MoMo-Square.png";
-  const imgViettelMoney = "https://cdn.tgdd.vn/2022/09/GameApp/viettel-money-200x200.jpg";
+  const imgViettelMoney = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTK6Rx_kmDLy-z9xm5IqWSH7O76oajhxEilzy49BXDnpCaydKfx6EjDucCE&s=10";
   const imgShopeePay = "https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-ShopeePay-V.png";
 
   const wallets = [
