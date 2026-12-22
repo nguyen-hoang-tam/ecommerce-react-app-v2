@@ -10,6 +10,7 @@ import {
   Breadcrumb,
   Spin,
   Checkbox,
+  message,
 } from 'antd';
 import {
   ArrowRightOutlined,
@@ -75,7 +76,12 @@ function ProductDetail() {
   };
 
   const handleClickCard = () => {
-    navigate(`/Payment/${id}`);
+    if (selectedVoucher) {
+      message.success('Đã chọn mã giảm giá: ' + selectedVoucher.code);
+    }
+    navigate(`/Payment/${id}`,
+    { state: { selectedVoucher } },
+  );
   };
 
   const handleAddToCart = () => {

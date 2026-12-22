@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Card, Row, Col, Typography, Button, Divider, Breadcrumb, Spin, message
@@ -42,6 +42,10 @@ function Payment() {
   const navigate = useNavigate();
   const { id } = useParams();
 
+  const location = useLocation();
+  const passedVoucher = location.state?.selectedVoucher || null;
+  
+
   const { profile } = useSelector((state) => state.auth);
   const { currentProduct: product, isLoading, error } = useSelector((state) => state.products);
   const { list: addressList } = useSelector((state) => state.address);
@@ -59,7 +63,7 @@ function Payment() {
   const [vouchers, setVouchers] = useState([]);
   const [isVoucherLoading, setIsVoucherLoading] = useState(false);
 
-  const [appliedVoucher, setAppliedVoucher] = useState(null);
+  const [appliedVoucher, setAppliedVoucher] = useState(passedVoucher || null);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
   const defaultAddress = {
