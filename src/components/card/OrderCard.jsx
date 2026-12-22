@@ -11,6 +11,24 @@ const { Text } = Typography;
 function OrderCard({ order }) {
   const item = order?.items?.[0];
 
+const formatDate = (date) => {
+  if (!date) return '--';
+
+  const value = date?.seconds
+    ? new Date(date.seconds * 1000)
+    : new Date(date);
+
+  if (Number.isNaN(value.getTime())) return '--';
+
+  return value.toLocaleString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
   return (
     <Card
       style={{
@@ -76,7 +94,7 @@ function OrderCard({ order }) {
                 fontSize: 14,
               }}
             >
-              Đặt ngày {order?.createdAt}
+              Đặt ngày {formatDate(order?.createdAt)}
             </div>
           </Col>
 
