@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -55,6 +55,7 @@ function Payment() {
   const [quantity, setQuantity] = useState(1);
   const [discount, setDiscount] = useState(0);
 
+
   const [isModalbankOpen, setIsModalbankOpen] = useState(false);
   const [isCardPaymentModal, setIsCardPaymentModal] = useState(false);
   const [isEWalletPaymentModal, setIsEWalletPaymentModal] = useState(false);
@@ -63,7 +64,7 @@ function Payment() {
   const [vouchers, setVouchers] = useState([]);
   const [isVoucherLoading, setIsVoucherLoading] = useState(false);
 
-  const [appliedVoucher, setAppliedVoucher] = useState(passedVoucher || null);
+  const [appliedVoucher, setAppliedVoucher] = useState(passedVoucher);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
   const defaultAddress = {
@@ -103,6 +104,15 @@ useEffect(() => {
   const selectedPayment = paymentMethods.find((m) => m.id === payment);
   const subtotal = (product?.price || 0) * quantity;
   const finalTotal = Math.max(0, subtotal + shippingFee - discount);
+
+//   const discount = useMemo(() => {
+//   if (!appliedVoucher) return 0;
+//   if (appliedVoucher.type === 'fixed') {
+//     return Math.min(appliedVoucher.value, subtotal);
+//   }
+//   return Math.min((subtotal * appliedVoucher.value) / 100, appliedVoucher.maxDiscount);
+// }, [appliedVoucher, subtotal]);
+
   
   const handleApplyVoucher = (voucher) => {
   if (subtotal < voucher.minOrder) {
@@ -122,7 +132,6 @@ useEffect(() => {
   setIsVoucherOpen(false);
   message.success(`Áp dụng ${voucher.code} thành công!`);
 };
-
 
   const executeOrder = async (paymentDetails = null) => {
     try {

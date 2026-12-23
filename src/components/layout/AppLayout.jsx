@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Layout, Menu, Button, Space, message, Input } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import FullFooter  from './footer/FullFooter';
+import MinimalFooter from './footer/MinimalFooter';
+import { Link, useNavigate, useLocation, matchPath } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { UserOutlined, LogoutOutlined, ShoppingCartOutlined, HomeOutlined, DeleteOutlined, FileTextOutlined } from '@ant-design/icons';
 import { doc, deleteDoc } from 'firebase/firestore'; 
@@ -11,13 +13,25 @@ import { authLogout } from '@/features/auth/authSlice';
 import { clearCart } from '@/features/cart';
 import { auth, db } from '@/lib/firebase';
 
-const { Header, Footer, Content } = Layout;
+const { Header, Content } = Layout;
 const { Search } = Input;
 
 function AppLayout({ children }) {
   const { profile } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const MINIMAL_FOOTER_ROUTES = [
+  '/payment/:id',
+  '/shoppingcart',
+  '/orderdetail/:id',
+];
+
+const { pathname } = useLocation();
+
+const isMinimalFooter = MINIMAL_FOOTER_ROUTES.some((pattern) =>
+  matchPath({ path: pattern, end: false }, pathname.toLowerCase())
+);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [open, setOpen] = useState(false);
@@ -76,7 +90,7 @@ function AppLayout({ children }) {
       <Header style={{ display: 'flex', alignItems: 'center', padding: '0 24px', background: '#001529', position: 'sticky', top: 0, zIndex: 1000, width: '100%' }}>
         
         <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-          <Link to="/home" style={{ color: '#fff', fontSize: 20, fontWeight: 'bold', marginRight: 40, textDecoration: 'none' }}>MyApp</Link>
+          <h3 to="/home" style={{ color: '#fff', fontSize: 20, fontWeight: '700',letterSpacing: '0.5px', textDecoration: 'none', minWidth: 0, margin: 0, marginRight: '50px' }}> EYEWEAR.</h3>
           <Menu theme="dark" mode="horizontal" style={{ flex: 1, borderBottom: 'none', minWidth: 0 }} selectedKeys={[]}>
             <Menu.Item key="home" icon={<HomeOutlined />}><Link to="/home">Home</Link></Menu.Item>
             <Menu.Item key="cart" icon={<ShoppingCartOutlined />}><Link to="/shoppingcart">Shopping Cart</Link></Menu.Item>
@@ -119,7 +133,13 @@ function AppLayout({ children }) {
         onCancel={() => setOpen(false)}
       />
 
-      <Footer style={{ textAlign: 'center' }}>MyApp ©2026 Created with Ant Design</Footer>
+      {isMinimalFooter ? (
+        <MinimalFooter />
+      ) : (
+        <FullFooter
+          style={{ position: 'sticky', bottom: 0, zIndex: 1000, width: '100%' }}
+        />
+      )}
     </Layout>
   );
 }

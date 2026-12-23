@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where, doc, updateDoc, increment } from 'firebase/firestore';
+import { collection, getDocs, query, where, doc, runTransaction } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 export const getVouchersAPI = async (userId = null) => {
