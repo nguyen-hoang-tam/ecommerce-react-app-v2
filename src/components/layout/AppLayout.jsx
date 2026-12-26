@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { ConfigProvider } from 'antd';
 import { Layout, Menu, Button, Space, message, Input } from 'antd';
 import FullFooter  from './footer/FullFooter';
 import MinimalFooter from './footer/MinimalFooter';
 import { Link, useNavigate, useLocation, matchPath } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { UserOutlined, LogoutOutlined, ShoppingCartOutlined, HomeOutlined, DeleteOutlined, FileTextOutlined } from '@ant-design/icons';
+import { UserOutlined,HeartOutlined, LogoutOutlined, ShoppingCartOutlined, HomeOutlined, DeleteOutlined, FileTextOutlined, ShoppingOutlined } from '@ant-design/icons';
 import { doc, deleteDoc } from 'firebase/firestore'; 
 import { deleteUser } from 'firebase/auth'; 
 import ConfirmModal from '../modal/ConfirmModal'
@@ -24,7 +25,7 @@ function AppLayout({ children }) {
   const MINIMAL_FOOTER_ROUTES = [
   '/payment/:id',
   '/shoppingcart',
-  '/orderdetail/:id',
+  '/orderlist',
 ];
 
 const { pathname } = useLocation();
@@ -87,7 +88,7 @@ const isMinimalFooter = MINIMAL_FOOTER_ROUTES.some((pattern) =>
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ display: 'flex', alignItems: 'center', padding: '0 24px', background: '#001529', position: 'sticky', top: 0, zIndex: 1000, width: '100%' }}>
+      <Header style={{ display: 'flex', alignItems: 'center', padding: '0 px', background: '#001529', position: 'sticky', top: 0, zIndex: 1000, width: '100%' }}>
         
         <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
           <h3 to="/home" style={{ color: '#fff', fontSize: 20, fontWeight: '700',letterSpacing: '0.5px', textDecoration: 'none', minWidth: 0, margin: 0, marginRight: '50px' }}> EYEWEAR.</h3>
@@ -98,13 +99,55 @@ const isMinimalFooter = MINIMAL_FOOTER_ROUTES.some((pattern) =>
           </Menu>
         </div>
 
-        <div style={{ maxWidth: 600, margin: '0 auto', marginRight: '12px' }}>
-          <Search
-            onChange={handleInputChange}
-            placeholder="Tìm kiếm sản phẩm (UI)..."
-            size="medium" 
-            value={searchTerm}
-          />
+<ConfigProvider
+  theme={{
+    components: {
+      Input: {
+        width: '100px',
+        colorBgContainer: '#303D50',
+        colorText: '#ffffff',
+        colorTextPlaceholder: '#B3BDCC', 
+        colorBorder: '#3e4d63',
+        hoverBorderColor: '#60a5fa',
+        activeBorderColor: '#3b82f6',
+      },
+      Button: {
+        defaultBg: '#303D50',
+        defaultColor: '#ffffff',
+        defaultBorderColor: '#3e4d63',
+      },
+    },
+  }}
+>
+  <Search
+  style={{ maxWidth: 250, marginRight: '12px' }}
+    onChange={handleInputChange}
+    placeholder="Tìm kiếm gọng kính"
+    size="middle"
+    value={searchTerm}
+  />
+</ConfigProvider>
+
+          <div
+          style={{ display: 'flex', alignItems: 'center', marginRight: '12px' }}>
+           <Button 
+           style={{ 
+            background: '#3e4d63',
+            color: '#ffffff',
+            borderColor: '#3e4d63',
+           }}
+           type="dashed" danger icon={<HeartOutlined />}></Button>
+        </div>
+
+      <div
+          style={{ display: 'flex', alignItems: 'center', marginRight: '12px' }}>
+           <Button 
+           style={{ 
+            background: '#3e4d63',
+            color: '#ffffff',
+            borderColor: '#3e4d63',
+           }}
+           type="dashed" danger icon={<ShoppingOutlined />}></Button>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -119,7 +162,7 @@ const isMinimalFooter = MINIMAL_FOOTER_ROUTES.some((pattern) =>
         </div>
       </Header>
 
-      <Content style={{ padding: '24px 50px' }}>{children}</Content>
+      <Content style={{ padding: '24px 140px' }}>{children}</Content>
 
       <ConfirmModal
         open={open}

@@ -25,7 +25,7 @@ import {
   fetchProducts,
   fetchProductById,
 } from '@/features/product/productSlice';
-import { Grid, RelatedProductCard } from '../components/product';
+import { Grid, ProductCard } from '../components/product';
 import { addToCart } from '@/features/cart';
 
 const { Title, Text, Paragraph } = Typography;
@@ -69,7 +69,7 @@ function ProductDetail() {
 
   const relatedProducts = items
     .filter((p) => p.id !== id)
-    .slice(0, 6);
+    .slice(0, 4);
 
   const handleSelectVoucher = (voucher) => {
     setSelectedVoucher(voucher);
@@ -125,9 +125,7 @@ function ProductDetail() {
       <main
         style={{
           maxWidth: 1400,
-          margin: '0 auto',
-          padding: '24px 40px 60px',
-        }}
+          margin: '0 auto',        }}
       >
         <Breadcrumb style={{ marginBottom: 20 }}>
           <Breadcrumb.Item>
@@ -542,7 +540,7 @@ function ProductDetail() {
               lg: 4,
             }}
             renderItem={(p) => (
-              <RelatedProductCard product={p} />
+              <ProductCard product={p} />
             )}
           />
         </section>

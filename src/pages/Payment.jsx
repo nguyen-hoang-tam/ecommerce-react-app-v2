@@ -209,7 +209,7 @@ useEffect(() => {
 
   return (
     <AppLayout>
-      <main style={{ padding: '24px 50px' }}>
+      <main>
         <Breadcrumb style={{ marginBottom: 16 }}>
           <Breadcrumb.Item><Link to="/">Trang chủ</Link></Breadcrumb.Item>
           <Breadcrumb.Item><Link to="/cart">Giỏ hàng</Link></Breadcrumb.Item>
@@ -240,15 +240,15 @@ useEffect(() => {
 
             <Card style={{ borderRadius: 12, marginBottom: 16 }} styles={{ body: { padding: 24 } }}>
               <div style={{ marginBottom: 8 }}>
-                <Title level={4} style={{ margin: 0 }}>Phương thức thanh toán</Title>
+                <Title level={4} style={{ margin: 0, fontSize: 16 }}>Phương thức thanh toán</Title>
               </div>
               <Text type="secondary">Chọn phương thức thanh toán theo nhu cầu của bạn.</Text>
-
               <Row gutter={[12, 12]} style={{ marginTop: 16 }}>
                 {paymentMethods.map((item) => (
-                  <Col xs={12} md={6} key={item.id}>
+                  <Col xs={12} md={12} key={item.id}>
                     <OptionCard item={item} isSelected={payment === item.id} onSelect={() => setPayment(item.id)} />
                   </Col>
+                  
                 ))}
               </Row>
             </Card>

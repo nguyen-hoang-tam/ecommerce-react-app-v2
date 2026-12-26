@@ -9,26 +9,10 @@ import { addToCart } from '@/features/cart';
 function ProductCard({ product }) {
     const { id, name, price, originalPrice, image, brand, stock, sold, isBestSeller } = product;
     const navigate = useNavigate();
-    const dispatch = useDispatch();
 
   const handleClickCard = () => {
     navigate(`/productdetail/${id}`);
   };
-
-  const ClickshoppingCard = () => {
-    const cartItem = {
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      brand: product.brand,
-      quantity: 1
-    };
-      navigate(`/addtocart/${id}`);
-      dispatch(addToCart(cartItem)); 
-      console.log('Product add to cart', cartItem)
-    }
-
 
 return (
   <Card
@@ -71,7 +55,7 @@ return (
         style={{
           color: '#999',
           fontSize: 14,
-          margin: '0 0 4px'
+          margin: '0 0 4px',
         }}
       >
         {brand}
@@ -96,7 +80,7 @@ return (
           <h4
             style={{
               fontSize: 16,
-              fontWeight: 700,
+              fontWeight: 500,
               margin: 0,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -134,7 +118,7 @@ return (
         <span
           style={{
             fontSize: 16,
-            fontWeight: 700,
+            fontWeight: 500,
             color: '#111',
             lineHeight: 1
           }}
@@ -195,26 +179,10 @@ return (
         <Button
           onClick={(e) => {
             e.stopPropagation();
-            ClickshoppingCard();
-          }}
-          icon={<ShoppingCartOutlined />}
-          size="middle"
-          style={{
-            flexShrink: 0,
-            background: '#fff',
-            borderColor: '#111',
-            color: '#111',
-            borderRadius: 10
-          }}
-        />
-
-        <Button
-          onClick={(e) => {
-            e.stopPropagation();
             handleClickCard();
           }}
           type="primary"
-          size="middle"
+          size="large"
           style={{
             flex: 1,
             background: '#101010',

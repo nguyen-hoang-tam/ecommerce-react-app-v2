@@ -10,7 +10,7 @@ function Grid({
 }) {
   const gridStyle = {
     display: 'grid',
-    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
     gap: 24,
   };
 

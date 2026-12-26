@@ -210,13 +210,16 @@ function ShoppingCart() {
 
   return (
     <AppLayout>
-      <main style={{ padding: '24px 50px', background: '#f7f8fa', minHeight: 'calc(100vh - 54px)' }}>
+      <main style={{ background: '#f7f8fa', minHeight: 'calc(100vh - 54px)' }}>
         <Breadcrumb style={{ marginBottom: 16 }}>
           <Breadcrumb.Item><Link to="/">Trang chủ</Link></Breadcrumb.Item>
           <Breadcrumb.Item>Giỏ hàng & Thanh toán</Breadcrumb.Item>
         </Breadcrumb>
 
-        <Card bordered={false} style={{ borderRadius: 12, marginBottom: 24 }} styles={{ body: { padding: 24 } }}>
+        <Row gutter={[24, 24]}>
+          <Col xs={24} lg={16}>
+
+                  <Card bordered={false} style={{ borderRadius: 12, marginBottom: 24 }} styles={{ body: { padding: 24 } }}>
           <div style={{ display: 'grid', gridTemplateColumns: '3fr 1fr 1fr 1fr 40px', gap: 16, paddingBottom: 16, borderBottom: '1px solid #f0f0f0', fontWeight: 600 }}>
             <Text>Sản phẩm</Text>
             <Text>Đơn giá</Text>
@@ -247,9 +250,7 @@ function ShoppingCart() {
             </div>
           ))}
         </Card>
-
-        <Row gutter={[24, 24]}>
-          <Col xs={24} lg={16}>
+        
             <AddressSection
               selectedAddressId={selectedAddress}
               onSelectAddress={setSelectedAddress}
@@ -269,14 +270,14 @@ function ShoppingCart() {
                 ))}
               </Row>
             </Card>
-
             <Card style={{ borderRadius: 12, marginBottom: 16 }} styles={{ body: { padding: 24 } }}>
               <div style={{ marginBottom: 8 }}>
-                <Title level={4} style={{ margin: 0 }}>Phương thức thanh toán</Title>
+                <Title level={4} style={{ margin: 0, fontSize: 16 }}>Phương thức thanh toán</Title>
               </div>
+              <Text type="secondary">Chọn phương thức thanh toán theo nhu cầu của bạn.</Text>
               <Row gutter={[12, 12]} style={{ marginTop: 16 }}>
                 {paymentMethods.map((item) => (
-                  <Col xs={12} md={6} key={item.id}>
+                  <Col xs={12} md={12} key={item.id}>
                     <OptionCard item={item} isSelected={payment === item.id} onSelect={() => setPayment(item.id)} />
                   </Col>
                 ))}

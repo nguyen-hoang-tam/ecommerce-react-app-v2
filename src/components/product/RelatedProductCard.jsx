@@ -2,108 +2,89 @@ import { Card } from 'antd';
 import { Link } from 'react-router-dom';
 
 function RelatedProductCard({ product }) {
-  const { id, name, price, image, stock, sold, brand, originalPrice } = product;
+  const { id, name, image, brand } = product;
 
   return (
-    <Link to={`/product/${id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+    <Link to={`/productdetail/${id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
       <Card
         hoverable
-        style={{ width: '100%', borderRadius: 12, overflow: 'hidden' }}
-        styles={{ body: { padding: 16 } }}
-        cover={
-          <div style={{ height: 220, overflow: 'hidden', background: '#f5f5f5' }}>
-            <img
-              src={image}
-              alt={name}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          </div>
-        }
-      >
-         <p
         style={{
-          color: '#999',
-          fontSize: 14,
-          margin: '0 0 4px'
+          width: '100%',
+          borderRadius: 16,
+          overflow: 'hidden',
+          border: 'none',
         }}
+        styles={{ body: { padding: 0 } }}
       >
-        {brand}
-      </p>
-
-        <h4
+        <div
           style={{
-            fontSize: 16,
-            fontWeight: 600,
-            marginBottom: 8,
+            position: 'relative',
+            width: '100%',
+            aspectRatio: '1 / 1',
+            background: '#171e29',
             overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
           }}
         >
-          {name}
-        </h4>
-
-       <div
-        style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          gap: 8,
-          marginBottom: 16
-        }}
-      >
-        <span
-          style={{
-            fontSize: 16,
-            fontWeight: 700,
-            color: '#111',
-            lineHeight: 1
-          }}
-        >
-          {price?.toLocaleString('vi-VN')}đ
-        </span>
-
-        {originalPrice && (
-          <span
+          <img
+            src={image}
+            alt={name}
             style={{
-              color: '#999',
-              fontSize: 15,
-              textDecoration: 'line-through',
-              whiteSpace: 'nowrap'
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+            }}
+          />
+
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background:
+                'linear-gradient(90deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.42) 45%, rgba(15, 23, 42, 0) 100%), linear-gradient(180deg, rgba(15, 23, 42, 0) 55%, rgba(15, 23, 42, 0.72) 100%)',
+              pointerEvents: 'none',
+            }}
+          />
+
+          <div
+            style={{
+              position: 'absolute',
+              left: 24,
+              right: 24,
+              bottom: 24,
+              zIndex: 1,
             }}
           >
-            {originalPrice?.toLocaleString('vi-VN')}đ
-          </span>
-        )}
-      </div>
+            <h4
+              style={{
+                margin: '0 0 6px',
+                color: '#ffffff',
+                fontSize: 20,
+                fontWeight: 600,
+                lineHeight: 1.3,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {name}
+            </h4>
 
-        <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderTop: '1px solid #f0f0f0',
-          paddingTop: 14,
-        }}
-      >
-        <span
-          style={{
-            color: '#666',
-            fontSize: 14
-          }}
-        >
-          {stock} Tồn kho
-        </span>
-
-        <span
-          style={{
-            color: '#666',
-            fontSize: 14
-          }}
-        >
-          {sold} đã bán
-        </span>
-      </div>
+            <div
+              style={{
+                color: 'rgba(255, 255, 255, 0.85)',
+                fontSize: 14,
+                fontWeight: 400,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <span>{brand}</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </div>
+        </div>
       </Card>
     </Link>
   );

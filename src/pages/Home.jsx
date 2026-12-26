@@ -33,12 +33,12 @@ function Home() {
 
   if (error) return <p>Lỗi: {error}</p>;
 
-  const featuredProducts = items.slice(0, 12);
-  const suggestedProducts = items.slice(12, 24);
+  const featuredProducts = items.slice(0, 4);
+  const suggestedProducts = items.slice(12, 15);
 
   return (
     <AppLayout>
-      <main style={{ width: '100%', padding: '18px 32px 40px', animation: 'fadeIn 0.5s ease' }}>
+      <main style={{ width: '100%', animation: 'fadeIn 0.5s ease' }}>
         <section style={{ width: '100%', height: 400, background: '#ebebeb', display: 'flex', overflow: 'hidden' }}>
           <div style={{ width: '50%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '48px 64px' }}>
             <h1 style={{ fontWeight: 400, fontSize: 48, lineHeight: 1.15, margin: 0 }}>
@@ -58,6 +58,16 @@ function Home() {
             <img src={bannerImg} alt="Eyewea" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' }} />
           </div>
         </section>
+
+          <section style={{ marginTop: 56 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+            <h2 style={{ fontSize: 24, fontWeight: 600, margin: 0 }}>Sản phẩm đề xuất</h2>
+            <Link to="/shop" style={{ color: '#101010', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
+              Xem tất cả <ArrowRightOutlined />
+            </Link>
+          </div>
+          <Grid items={suggestedProducts} loading={isLoading} renderItem={(product) => <RelatedProductCard product={product} />} />
+        </section>
     
         <section style={{ marginTop: 56 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
@@ -73,15 +83,6 @@ function Home() {
               renderItem={(product) => <ProductCard product={product} />}
             />
           </div>
-          <section style={{ marginTop: 56 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-            <h2 style={{ fontSize: 24, fontWeight: 600, margin: 0 }}>Sản phẩm đề xuất</h2>
-            <Link to="/shop" style={{ color: '#101010', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}>
-              Xem tất cả <ArrowRightOutlined />
-            </Link>
-          </div>
-          <Grid items={suggestedProducts} loading={isLoading} renderItem={(product) => <RelatedProductCard product={product} />} />
-        </section>
         </section>
 
       </main>
