@@ -24,7 +24,7 @@ function Home() {
       product.name.toLowerCase().includes(keywordFromUrl.toLowerCase())
     );
   }, [items, keywordFromUrl]);
-  
+
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -34,7 +34,7 @@ function Home() {
   if (error) return <p>Lỗi: {error}</p>;
 
   const featuredProducts = items.slice(0, 4);
-  const suggestedProducts = items.slice(12, 15);
+  const suggestedProducts = items.slice(12, 16);
 
   return (
     <AppLayout>

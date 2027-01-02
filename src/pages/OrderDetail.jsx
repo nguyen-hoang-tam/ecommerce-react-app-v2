@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -164,7 +164,7 @@ function OrderDetail({ onCancelOrder, onReorder, onContact }) {
                 <Link to="/">Trang chủ</Link>
               </Breadcrumb.Item>
               <Breadcrumb.Item>
-                <Link to="/orders">Đơn hàng</Link>
+                <Link to="/orderlist">Đơn hàng</Link>
               </Breadcrumb.Item>
               <Breadcrumb.Item>Chi tiết đơn hàng</Breadcrumb.Item>
             </Breadcrumb>

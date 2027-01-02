@@ -150,9 +150,9 @@ const isMinimalFooter = MINIMAL_FOOTER_ROUTES.some((pattern) =>
            type="dashed" danger icon={<ShoppingOutlined />}></Button>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center'}}>
           {profile ? (
-            <Space size="middle">
+            <Space style={{gap: '12px'}} size="middle">
               <Button type="primary" danger icon={<LogoutOutlined />} onClick={handleLogout}></Button>
               <Button danger icon={<DeleteOutlined />} onClick={() => setOpen(true)}></Button>
             </Space>

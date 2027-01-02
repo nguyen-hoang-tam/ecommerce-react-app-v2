@@ -89,7 +89,7 @@ function MyOrders() {
           </Breadcrumb.Item>
 
           <Breadcrumb.Item>
-            <Link to="/cart">Giỏ hàng</Link>
+            <Link to="/shoppingcart">Giỏ hàng</Link>
           </Breadcrumb.Item>
 
           <Breadcrumb.Item>

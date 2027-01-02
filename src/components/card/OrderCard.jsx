@@ -8,8 +8,9 @@ import {
 
 const { Text } = Typography;
 
-function OrderCard({ order }) {
-  const item = order?.items?.[0];
+function OrderCard({ order}) {
+
+  const item = order?.items?.map((item) => item)[0] || {};
 
 const formatDate = (date) => {
   if (!date) return '--';
@@ -70,7 +71,7 @@ const formatDate = (date) => {
 
               <Tag
                 color={
-                  order?.status === 'completed'
+                  order?.status === 'confirmed'
                     ? 'green'
                     : order?.status === 'shipping'
                       ? 'blue'
@@ -109,85 +110,71 @@ const formatDate = (date) => {
             >
               Xem chi tiết
             </Button>
+            
+             {order?.status === 'pending' && (
+              <Button
+              style={{
+                borderRadius: 10,
+                padding: '0 18px',
+                marginLeft: 12,
+              }}
+              type="primary"
+              danger onClick={() => onCancelOrder?.(order.id)}>
+               Hủy đơn hàng
+              </Button>
+          )}
+
           </Col>
         </Row>
       </div>
 
       <div style={{ padding: '24px 28px 16px' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 20,
-          }}
-        >
-          <img
-            src={item?.image}
-            alt={item?.name}
-            style={{
-              width: 104,
-              height: 104,
-              borderRadius: 10,
-              objectFit: 'cover',
-              border: '1px solid #f0f0f0',
-              flexShrink: 0,
-            }}
-          />
+<div style={{ padding: '12px 28px' }}>
+  {(order?.items || []).map((item, idx) => (
+    <div
+      key={item.productId || item.id || idx}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 20,
+        padding: '12px 0',
+        borderBottom:
+          idx < (order?.items?.length || 0) - 1 ? '1px dashed #f0f0f0' : 'none',
+      }}
+    >
+      <img
+        src={item?.image}
+        alt={item?.name}
+        style={{
+          width: 104,
+          height: 104,
+          borderRadius: 10,
+          objectFit: 'cover',
+          border: '1px solid #f0f0f0',
+          flexShrink: 0,
+        }}
+      />
 
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-            }}
-          >
-            <div
-              style={{
-                fontSize: 18,
-                fontWeight: 600,
-                color: '#222',
-              }}
-            >
-              {item?.name}
-            </div>
-
-            <div
-              style={{
-                marginTop: 12,
-                color: '#666',
-                fontSize: 15,
-              }}
-            >
-              Số lượng: {item?.quantity}
-            </div>
-          </div>
-
-          <div
-            style={{
-              textAlign: 'right',
-              minWidth: 180,
-            }}
-          >
-            <div
-              style={{
-                fontSize: 17,
-                fontWeight: 600,
-                color: '#222',
-              }}
-            >
-              {item?.price?.toLocaleString('vi-VN')}đ
-            </div>
-
-            <div
-              style={{
-                marginTop: 8,
-                color: '#999',
-                fontSize: 14,
-              }}
-            >
-              {item?.price?.toLocaleString('vi-VN')}đ / sản phẩm
-            </div>
-          </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 18, fontWeight: 600, color: '#222' }}>
+          {item?.name}
         </div>
+        <div style={{ marginTop: 12, color: '#666', fontSize: 15 }}>
+          Số lượng: {item?.quantity}
+        </div>
+      </div>
+
+      <div style={{ textAlign: 'right', minWidth: 180 }}>
+        <div style={{ fontSize: 17, fontWeight: 600, color: '#222' }}>
+          {((item?.price || 0) * (item?.quantity || 1)).toLocaleString('vi-VN')}đ
+        </div>
+        <div style={{ marginTop: 8, color: '#999', fontSize: 14 }}>
+          {item?.price?.toLocaleString('vi-VN')}đ / sản phẩm
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
       </div>
 
       <div

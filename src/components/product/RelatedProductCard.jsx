@@ -60,7 +60,7 @@ function RelatedProductCard({ product }) {
                 margin: '0 0 6px',
                 color: '#ffffff',
                 fontSize: 20,
-                fontWeight: 600,
+                fontWeight: 400,
                 lineHeight: 1.3,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',

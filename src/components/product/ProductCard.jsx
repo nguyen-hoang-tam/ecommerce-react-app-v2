@@ -29,7 +29,7 @@ return (
       }
     }}
     cover={
-      <Link to={`/product/${id}`}>
+      <Link to={`/productdetail/${id}`}>
         <div
           style={{
             height: 220,
