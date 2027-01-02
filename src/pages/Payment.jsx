@@ -18,6 +18,7 @@ import VoucherModal from '../components/modal/VoucherModal';
 import AddBankModal from '../components/modal/AddBankModal';
 import EWalletPaymentModal from '../components/modal/EWalletPaymentModal';
 import CardPaymentModal from '../components/modal/CardPaymentModal';
+import { updateVoucherUsageAPI } from '@/features/voucher';
 import { getVouchersAPI } from '@/features/voucher';
 import { createOrderAPI } from '@/features/order/orderAPI';
 import { setAddressList } from '@/features/address/addressSlice';
@@ -41,32 +42,13 @@ function Payment() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-
   const location = useLocation();
-  const passedVoucher = location.state?.selectedVoucher || null;
-  
 
   const { profile } = useSelector((state) => state.auth);
   const { currentProduct: product, isLoading, error } = useSelector((state) => state.products);
   const { list: addressList } = useSelector((state) => state.address);
 
-  const [shipping, setShipping] = useState('standard');
-  const [payment, setPayment] = useState('cod');
-  const [quantity, setQuantity] = useState(1);
-  const [discount, setDiscount] = useState(0);
-
-
-  const [isModalbankOpen, setIsModalbankOpen] = useState(false);
-  const [isCardPaymentModal, setIsCardPaymentModal] = useState(false);
-  const [isEWalletPaymentModal, setIsEWalletPaymentModal] = useState(false);
-
-  const [isVoucherOpen, setIsVoucherOpen] = useState(false);
-  const [vouchers, setVouchers] = useState([]);
-  const [isVoucherLoading, setIsVoucherLoading] = useState(false);
-
-  const [appliedVoucher, setAppliedVoucher] = useState(passedVoucher);
-  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
-
+  const passedVoucher = location.state?.selectedVoucher || null;
   const defaultAddress = {
     id: 'default',
     name: profile?.fullname ?? null,
@@ -75,7 +57,39 @@ function Payment() {
     isDefault: true,
   };
 
+  const [shipping, setShipping] = useState('standard');
+  const [payment, setPayment] = useState('cod');
+  const [quantity, setQuantity] = useState(1);
   const [selectedAddress, setSelectedAddress] = useState(defaultAddress.id);
+
+  const [isModalbankOpen, setIsModalbankOpen] = useState(false);
+  const [isCardPaymentModal, setIsCardPaymentModal] = useState(false);
+  const [isEWalletPaymentModal, setIsEWalletPaymentModal] = useState(false);
+  const [isVoucherOpen, setIsVoucherOpen] = useState(false);
+
+  const [vouchers, setVouchers] = useState([]);
+  const [isVoucherLoading, setIsVoucherLoading] = useState(false);
+  const [appliedVoucher, setAppliedVoucher] = useState(passedVoucher);
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+
+  const selectedMethod = shippingMethods.find((m) => m.id === shipping);
+  const shippingFee = selectedMethod?.price || 0;
+  const selectedPayment = paymentMethods.find((m) => m.id === payment);
+  const subtotal = (product?.price || 0) * quantity;
+
+  const discount = useMemo(() => {
+    if (!appliedVoucher || subtotal <= 0) return 0;
+
+    if (appliedVoucher.type === 'fixed') {
+      return Math.min(appliedVoucher.value, subtotal);
+    }
+    return Math.min(
+      (subtotal * appliedVoucher.value) / 100,
+      appliedVoucher.maxDiscount
+    );
+  }, [appliedVoucher, subtotal]);
+
+  const finalTotal = Math.max(0, subtotal + shippingFee - discount);
 
   useEffect(() => {
     if (profile && addressList.length === 0) {
@@ -84,54 +98,62 @@ function Payment() {
     }
   }, [profile, addressList.length, dispatch]);
 
-useEffect(() => {
-  const fetchVouchers = async () => {
-    setIsVoucherLoading(true);
-    try {
-      const data = await getVouchersAPI(profile?.uid);
-      setVouchers(data);
-    } catch (err) {
-      console.error('Lỗi fetch vouchers:', err);
-    } finally {
-      setIsVoucherLoading(false);
+  useEffect(() => {
+    const fetchVouchers = async () => {
+      setIsVoucherLoading(true);
+      try {
+        const data = await getVouchersAPI(profile?.uid);
+        setVouchers(data);
+      } catch (err) {
+        console.error('Lỗi fetch vouchers:', err);
+      } finally {
+        setIsVoucherLoading(false);
+      }
+    };
+    fetchVouchers();
+  }, [profile?.uid]);
+
+  useEffect(() => {
+    if (!appliedVoucher || subtotal <= 0) return;
+
+    if (subtotal < appliedVoucher.minOrder) {
+      setAppliedVoucher(null);
+      message.warning(
+        `Mã ${appliedVoucher.code} đã được gỡ vì đơn chưa đạt tối thiểu ${appliedVoucher.minOrder.toLocaleString('vi-VN')}đ!`
+      );
+      return;
     }
-  };
-  fetchVouchers();
-}, [profile?.uid]);
 
-  const selectedMethod = shippingMethods.find((m) => m.id === shipping);
-  const shippingFee = selectedMethod?.price || 0;
-  const selectedPayment = paymentMethods.find((m) => m.id === payment);
-  const subtotal = (product?.price || 0) * quantity;
-  const finalTotal = Math.max(0, subtotal + shippingFee - discount);
+    if ((appliedVoucher.usageCount || 0) >= appliedVoucher.usageLimit) {
+      setAppliedVoucher(null);
+      message.warning(`Mã ${appliedVoucher.code} đã hết lượt sử dụng!`);
+      return;
+    }
 
-//   const discount = useMemo(() => {
-//   if (!appliedVoucher) return 0;
-//   if (appliedVoucher.type === 'fixed') {
-//     return Math.min(appliedVoucher.value, subtotal);
-//   }
-//   return Math.min((subtotal * appliedVoucher.value) / 100, appliedVoucher.maxDiscount);
-// }, [appliedVoucher, subtotal]);
+    if (profile?.uid && (appliedVoucher.usedBy || []).includes(profile.uid)) {
+      setAppliedVoucher(null);
+      message.warning(`Bạn đã sử dụng mã ${appliedVoucher.code} trước đó!`);
+    }
+  }, [appliedVoucher, subtotal, profile?.uid]);
 
-  
   const handleApplyVoucher = (voucher) => {
-  if (subtotal < voucher.minOrder) {
-    message.error(`Đơn tối thiểu ${voucher.minOrder.toLocaleString('vi-VN')}đ!`);
-    return;
-  }
-  if ((voucher.usageCount || 0) >= voucher.usageLimit) {
-    message.error('Mã đã hết lượt sử dụng!');
-    return;
-  }
-  if (profile?.uid && (voucher.usedBy || []).includes(profile.uid)) {
-    message.error('Bạn đã sử dụng mã này rồi!');
-    return;
-  }
+    if (subtotal < voucher.minOrder) {
+      message.error(`Đơn tối thiểu ${voucher.minOrder.toLocaleString('vi-VN')}đ!`);
+      return;
+    }
+    if ((voucher.usageCount || 0) >= voucher.usageLimit) {
+      message.error('Mã đã hết lượt sử dụng!');
+      return;
+    }
+    if (profile?.uid && (voucher.usedBy || []).includes(profile.uid)) {
+      message.error('Bạn đã sử dụng mã này rồi!');
+      return;
+    }
 
-  setAppliedVoucher(voucher);
-  setIsVoucherOpen(false);
-  message.success(`Áp dụng ${voucher.code} thành công!`);
-};
+    setAppliedVoucher(voucher);
+    setIsVoucherOpen(false);
+    message.success(`Áp dụng ${voucher.code} thành công!`);
+  };
 
   const executeOrder = async (paymentDetails = null) => {
     try {
@@ -162,6 +184,10 @@ useEffect(() => {
         voucherCode: appliedVoucher ? appliedVoucher.code : null,
       };
 
+      if (appliedVoucher && profile?.uid) {
+        await updateVoucherUsageAPI(appliedVoucher.id, profile.uid);
+      }
+
       const newOrderId = await createOrderAPI(orderData);
       const finalOrderData = { ...orderData, orderId: newOrderId };
 
@@ -180,7 +206,6 @@ useEffect(() => {
       message.warning('Vui lòng đăng nhập để đặt hàng!');
       return;
     }
-
     if (payment === 'bank') {
       setIsModalbankOpen(true);
       return;
@@ -212,7 +237,7 @@ useEffect(() => {
       <main>
         <Breadcrumb style={{ marginBottom: 16 }}>
           <Breadcrumb.Item><Link to="/">Trang chủ</Link></Breadcrumb.Item>
-          <Breadcrumb.Item><Link to="/cart">Giỏ hàng</Link></Breadcrumb.Item>
+          <Breadcrumb.Item><Link to="/shoppingcart">Giỏ hàng</Link></Breadcrumb.Item>
           <Breadcrumb.Item>Thanh toán</Breadcrumb.Item>
         </Breadcrumb>
 
@@ -248,7 +273,6 @@ useEffect(() => {
                   <Col xs={12} md={12} key={item.id}>
                     <OptionCard item={item} isSelected={payment === item.id} onSelect={() => setPayment(item.id)} />
                   </Col>
-                  
                 ))}
               </Row>
             </Card>

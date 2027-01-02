@@ -31,6 +31,8 @@ import { addToCart } from '@/features/cart';
 const { Title, Text, Paragraph } = Typography;
 
 function ProductDetail() {
+  
+  
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
@@ -72,11 +74,16 @@ function ProductDetail() {
     .slice(0, 4);
 
   const handleSelectVoucher = (voucher) => {
+  if (selectedVoucher?.id === voucher.id) {
+    setSelectedVoucher(null);
+  } else {
     setSelectedVoucher(voucher);
-  };
+  }
+};
 
   const handleClickCard = () => {
     if (selectedVoucher) {
+      console.log('Selected Voucher:', selectedVoucher);
       message.success('Đã chọn mã giảm giá: ' + selectedVoucher.code);
     }
     navigate(`/Payment/${id}`,
@@ -125,7 +132,8 @@ function ProductDetail() {
       <main
         style={{
           maxWidth: 1400,
-          margin: '0 auto',        }}
+          margin: '0 auto',       
+         }}
       >
         <Breadcrumb style={{ marginBottom: 20 }}>
           <Breadcrumb.Item>
@@ -187,7 +195,7 @@ function ProductDetail() {
                 level={2}
                 style={{
                   margin: '6px 0 16px',
-                  fontWeight: 700,
+                  fontWeight: 500,
                   fontSize: 30,
                   lineHeight: 1.3,
                 }}
@@ -209,7 +217,7 @@ function ProductDetail() {
                 <span
                   style={{
                     fontSize: 32,
-                    fontWeight: 700,
+                    fontWeight: 500,
                     color: '#111',
                     lineHeight: 1,
                   }}
@@ -245,59 +253,37 @@ function ProductDetail() {
 
               <div
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
                   gap: 12,
                   marginBottom: 24,
-                  padding: '14px 16px',
-                  background: '#fafafa',
-                  borderRadius: 10,
+                  fontSize: 13,
+                  color: '#555',
                 }}
               >
-                <div>
-                  <div style={{ color: '#999', fontSize: 12 }}>
-                    Danh mục
-                  </div>
-                  <div
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span
                     style={{
-                      marginTop: 4,
-                      fontWeight: 600,
-                      color: '#222',
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      backgroundColor: product.stock > 0 ? '#52c41a' : '#ff4d4f',
+                      display: 'inline-block',
                     }}
-                  >
-                    {product.brand}
-                  </div>
-                </div>
+                  />
+                  <span>
+                    {product.stock > 0 ? `Còn ${product.stock} sản phẩm` : 'Hết hàng'}
+                  </span>
+                </span>
 
-                <div>
-                  <div style={{ color: '#999', fontSize: 12 }}>
-                    Đã bán
-                  </div>
-                  <div
-                    style={{
-                      marginTop: 4,
-                      fontWeight: 600,
-                      color: '#222',
-                    }}
-                  >
-                    {product.sold}
-                  </div>
-                </div>
+                <span style={{ width: 1, height: 14, backgroundColor: '#e5e5e5' }} />
 
-                <div>
-                  <div style={{ color: '#999', fontSize: 12 }}>
-                    Tồn kho
-                  </div>
-                  <div
-                    style={{
-                      marginTop: 4,
-                      fontWeight: 600,
-                      color: '#222',
-                    }}
-                  >
-                    {product.stock}
-                  </div>
-                </div>
+                <span>Đã bán {product.sold ?? 0}</span>
+
+                <span style={{ width: 1, height: 14, backgroundColor: '#e5e5e5' }} />
+
+                <span>Bảo hành 12 tháng</span>
               </div>
 
               <div style={{ marginBottom: 24 }}>

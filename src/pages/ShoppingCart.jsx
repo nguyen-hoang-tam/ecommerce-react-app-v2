@@ -19,6 +19,7 @@ import VoucherModal from '../components/modal/VoucherModal';
 import AddBankModal from '../components/modal/AddBankModal';
 import EWalletPaymentModal from '../components/modal/EWalletPaymentModal';
 import CardPaymentModal from '../components/modal/CardPaymentModal';
+import { updateVoucherUsageAPI } from '@/features/voucher';
 import { getVouchersAPI } from '@/features/voucher';
 import { createOrderAPI } from '@/features/order/orderAPI';
 import { removeFromCart, updateQuantity } from '@/features/cart';
@@ -82,7 +83,7 @@ function ShoppingCart() {
     const fetchVouchers = async () => {
       setIsVoucherLoading(true);
       try {
-        const data = await getVouchersAPI();
+        const data = await getVouchersAPI(profile?.uid || null);
         setVouchers(data);
       } catch (err) {
         console.error('Lỗi fetch vouchers:', err);
@@ -91,7 +92,7 @@ function ShoppingCart() {
       }
     };
     fetchVouchers();
-  }, []);
+  }, [profile?.uid]);
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   const selectedMethod = shippingMethods.find((m) => m.id === shipping);
@@ -104,8 +105,12 @@ function ShoppingCart() {
       message.error(`Đơn tối thiểu ${voucher.minOrder.toLocaleString('vi-VN')}đ!`);
       return;
     }
-    if (voucher.usageCount >= voucher.usageLimit) {
+    if ((voucher.usageCount || 0) >= voucher.usageLimit) {
       message.error('Mã đã hết lượt sử dụng!');
+      return;
+    }
+      if (profile?.uid && (voucher.usedBy || []).includes(profile.uid)) {
+      message.error('Bạn đã sử dụng mã này rồi!');
       return;
     }
 
@@ -153,6 +158,9 @@ function ShoppingCart() {
         total: finalTotal,
         voucherCode: appliedVoucher ? appliedVoucher.code : null,
       };
+      if (appliedVoucher && profile?.uid) {
+        await updateVoucherUsageAPI(appliedVoucher.id, profile.uid);
+      }
 
       const newOrderId = await createOrderAPI(orderData);
       const finalOrderData = { ...orderData, orderId: newOrderId };
