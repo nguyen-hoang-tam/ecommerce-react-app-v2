@@ -5,6 +5,7 @@ import { ConfigProvider, App as AntApp } from 'antd';
 import { PersistGate } from 'redux-persist/integration/react'; 
 import { store, persistor } from '@/app/store';
 import { router } from '@/router';
+import AuthInitializer from '@/features/auth/AuthInitializer';
 
 import 'antd/dist/reset.css';
 import './index.css';
@@ -22,7 +23,9 @@ createRoot(document.getElementById('root')).render(
       }}
     >
       <AntApp>
-        <RouterProvider router={router} />
+        <AuthInitializer>
+          <RouterProvider router={router} />
+        </AuthInitializer>
       </AntApp>
       </ConfigProvider>
       </PersistGate>
